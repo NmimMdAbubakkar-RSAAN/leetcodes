@@ -1,0 +1,69 @@
+public class Solution {
+    public double FindMedianSortedArrays(int[] nums1, int[] nums2) {
+        if (nums1.Length <= nums2.Length)
+            return FindMedianSortedArraysCore(nums1, nums2);
+        return FindMedianSortedArraysCore(nums2, nums1);
+    }
+    public double FindMedianSortedArraysCore(int[] a, int[] b)
+    {
+        int lenA = a.Length;
+        int lenB = b.Length;
+
+        // We always binary-search on the smaller array,
+        // because the number of possible partitions is smaller.
+        if (lenA > lenB)
+            return FindMedianSortedArrays(b, a);
+
+        int totalLength = lenA + lenB;
+
+        // Number of elements that must exist in the LEFT partition
+        // The +1 ensures proper handling of odd total length.
+        int leftPartitionSize = (totalLength + 1) / 2;
+
+        // Binary search boundaries on array A
+        int left = 0;
+        int right = lenA;
+
+        while (left <= right)
+        {
+            // midA = how many elements we take from array A
+            int partitionA = (left + right) >> 1;
+
+            // partitionB is forced by left partition rule:
+            // A-left + B-left must equal leftPartitionSize
+            int partitionB = leftPartitionSize - partitionA;
+
+            // Values immediately to the left/right of the partition in A
+            int maxLeftA  = partitionA > 0        ? a[partitionA - 1] : int.MinValue;
+            int minRightA = partitionA < lenA     ? a[partitionA]     : int.MaxValue;
+
+            // Values immediately to the left/right of the partition in B
+            int maxLeftB  = partitionB > 0        ? b[partitionB - 1] : int.MinValue;
+            int minRightB = partitionB < lenB     ? b[partitionB]     : int.MaxValue;
+
+            // ✔ Condition for a correct partition:
+            // All elements on left side ≤ all elements on right side
+            if (maxLeftA <= minRightB && maxLeftB <= minRightA)
+            {
+                // Odd total: median is max of left halves
+                if (totalLength % 2 == 1)
+                    return Math.Max(maxLeftA, maxLeftB);
+
+                // Even: median is avg of max(left) and min(right)
+                return (Math.Max(maxLeftA, maxLeftB) + Math.Min(minRightA, minRightB)) / 2.0;
+            }
+            else if (maxLeftA > minRightB)
+            {
+                // Too many large numbers taken from A → move left
+                right = partitionA - 1;
+            }
+            else
+            {
+                // Not enough from A → move right
+                left = partitionA + 1;
+            }
+        }
+
+        return 0; // Should not reach here if inputs are valid & sorted
+    }
+}
